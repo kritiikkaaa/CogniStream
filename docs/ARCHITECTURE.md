@@ -2,7 +2,7 @@
 
 ## Status
 
-This is the **target design**, not a claim that the platform is operational. On Day 7, the repository includes deterministic mock sources, in-memory extractors, a daily Airflow DAG, Docker Compose configuration, raw-event persistence code, and a Vite React/Tremor dashboard shell. The shell renders safe, fixed fixture-count previews only; it is not connected to an API and does not calculate developer metrics. Docker Compose validates successfully, but the local Docker daemon is unavailable, so Airflow containers and a DAG run remain unverified. ClickHouse, Polars processing, production dashboard metrics, and FastAPI remain scheduled for later days.
+This is the **target design**, not a claim that the platform is operational. On Day 8, the repository includes deterministic mock sources, in-memory extractors, a daily Airflow DAG, raw-event persistence code, a Vite React/Tremor dashboard shell, and a pinned ClickHouse Docker Compose configuration with a connection-verification module. The dashboard renders safe, fixed fixture-count previews only; it is not connected to an API and does not calculate developer metrics. Docker Compose configuration renders successfully, but the local Docker daemon is unavailable, so neither Airflow nor ClickHouse container runtime evidence is available. Physical ClickHouse schema design, Polars processing, production dashboard metrics, and FastAPI remain scheduled for later days.
 
 ## Data flow
 
@@ -39,7 +39,7 @@ flowchart LR
 | Apache Airflow | Orchestrate daily extraction with parallel source tasks, retries, task logs, and a final raw-output manifest task. | Day 6 configuration and static validation complete; container runtime blocked; Day 13 integration planned |
 | Raw JSON storage | Atomically retain source-faithful, synthetic payload envelopes separately for replay and debugging. | Day 6 writer/unit tests complete; Airflow-run output blocked pending Docker daemon |
 | Polars | Validate, clean, deduplicate, normalize timestamps, sessionize activity, and calculate selected analytics. | Days 10 and 16 |
-| ClickHouse | Store and query high-volume timestamped normalized events using a partitioning and ordering strategy designed on Day 9. | Days 8–13 |
+| ClickHouse | Day 8 provides a pinned local Docker Compose deployment, loopback-only ports, named volumes, password-required configured user, health check, and a safe HTTP connection verifier. It will store normalized timestamped events after the Day 9 physical schema decision. | Deployment configuration/static checks: Day 8; schema: Day 9; loading/query work: Days 10–13 |
 | SQL analytics | Provide reproducible developer/team aggregates, flow blocks, interruption attribution, and context-switch calculations. | Days 12 and 17–19 |
 | FastAPI | Provide authenticated/configured, aggregated, validated, error-safe data endpoints without exposing raw private data. | Days 22–24 |
 | React + Tremor.js | Day 7 provides a tested Vite/React/Tailwind/Tremor shell with static synthetic fixture previews and an explicit analytics-pending state. It will later present validated metrics, timelines, breakdowns, filters, and API states. | Static scaffold: Day 7 complete; metrics: Day 12; advanced UI/API work: Days 20–26 |
@@ -64,4 +64,4 @@ flowchart LR
 
 ## Local-environment direction
 
-Docker Compose is the intended reproducibility boundary once Airflow, ClickHouse, backend, and frontend services are introduced. The Day 7 frontend is currently a standalone Vite development/build project and is not containerized. Its pinned dependency versions and lockfile make the isolated frontend build reproducible; full-stack container composition is scheduled later.
+Docker Compose is the intended reproducibility boundary once Airflow, ClickHouse, backend, and frontend services are introduced. Day 8 adds `database/clickhouse/docker-compose.yaml`, which pins `clickhouse/clickhouse-server:25.8.33.6`, binds its HTTP/native interfaces only to loopback, retains database/log volumes by name, and requires a non-placeholder password from ignored `.env`. Its runtime connection check remains pending until the local Docker daemon is running. The Day 7 frontend is currently a standalone Vite development/build project and is not containerized; full-stack container composition is scheduled later.

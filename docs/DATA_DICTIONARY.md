@@ -2,7 +2,7 @@
 
 ## Scope and status
 
-This is the Day 2 proposal for a source-neutral normalized event contract. It is validated by `processing/event_contract.py`, but it is **not yet** a deployed ClickHouse schema or a completed transformation pipeline. Days 3–5 source extractors keep GitHub, Slack, VSCode Activity Watch, and Jira records in memory; the Day 6 raw writer persists source envelopes without mapping them here. The Week 2 schema may add audit columns and physical storage choices without weakening these privacy or timestamp rules.
+This is the Day 2 proposal for a source-neutral normalized event contract. It is validated by `processing/event_contract.py`, but it is **not yet** a deployed ClickHouse schema or a completed transformation pipeline. Day 8 adds a ClickHouse server deployment configuration only; it deliberately creates no tables. Days 3–5 source extractors keep GitHub, Slack, VSCode Activity Watch, and Jira records in memory; the Day 6 raw writer persists source envelopes without mapping them here. The Week 2 schema may add audit columns and physical storage choices without weakening these privacy or timestamp rules.
 
 ## Normalized event contract
 

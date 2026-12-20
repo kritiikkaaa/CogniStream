@@ -6,7 +6,7 @@ CogniStream is a developer-focused analytics platform for identifying engineerin
 
 ## Current status
 
-**Day 7 — React and Tremor.js scaffold (19 December 2026).** The repository contains deterministic mock APIs/extractors for all four sources, a daily Airflow TaskFlow DAG and raw-JSON writer, plus a Vite React dashboard shell using Tremor components. The dashboard renders clearly labelled synthetic fixture previews only; it makes no flow-state, cognitive-load, or productivity claim. The Week 1 checks include 65 passing Python tests and 5 passing frontend tests. Docker Compose configuration is valid, but the Docker daemon is unavailable locally, so no Airflow container or DAG run is claimed yet.
+**Day 8 — ClickHouse deployment configuration (20 December 2026).** The repository now includes a pinned ClickHouse 25.8 LTS Docker Compose configuration, loopback-only ports, password-required local user, persistent named volumes, and a connection verifier. The configuration renders and 72 Python tests pass, but Docker's daemon is unavailable locally; no image pull, database startup, or successful ClickHouse connection is claimed yet.
 
 ## Planned architecture
 
@@ -59,5 +59,9 @@ npm run dev
 ```
 
 The local development server binds to `127.0.0.1:5173`. Baseline supporting metrics are scheduled for Day 12 after ClickHouse storage and validated transformations exist.
+
+## ClickHouse local deployment
+
+The Day 8 ClickHouse service lives in `database/clickhouse/`. It is a single local server for synthetic development data only; no physical schema or data loading is included yet. Copy `.env.example` to ignored `.env`, replace `CLICKHOUSE_PASSWORD=CHANGE_ME`, start Docker Desktop, then follow the checked connection steps in [the ClickHouse deployment guide](database/clickhouse/README.md). The service binds to `127.0.0.1` rather than a public interface.
 
 See `AGENTS.md` before continuing the project in a future session. Do not commit `.env`, private API credentials, assignment letters, personal details, or real developer telemetry.
