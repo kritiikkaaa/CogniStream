@@ -72,7 +72,7 @@ The platform may show commits and ticket activity as supporting context, but mus
 | Item | Day 2 decision or assumption | Resolution day |
 | --- | --- | --- |
 | Data access | No real provider APIs will be called by default. Days 3–5 deliver synthetic GitHub, Slack, VSCode Activity Watch, and Jira metadata; no real provider data is collected. | Days 3–5 |
-| Event contract | The proposed contract is source-neutral and UTC-normalized. The physical ClickHouse schema remains a Week 2 decision. | Day 9 |
+| Event contract | The contract is source-neutral and UTC-normalized. Day 9 defines a tested `MergeTree` DDL with `DateTime64(3, 'UTC')`, monthly event-date partitions, and team/developer/time ordering; it still awaits runtime application. | Day 9 runtime follow-up |
 | Flow rules | A 90-minute threshold is required, but exact idle/session/interruption rules must be documented before calculations. | Day 15 |
 | Context-Switching Tax | Its formula is not specified by the brief and will be transparent, documented, and edge-case tested rather than inferred from the 40% example. | Day 19 |
 | Runtime versions | Apache Airflow 3.4.1 requires Python 3.11+; host Python 3.9.6 is therefore not used. Day 6 provides a Docker Compose runtime with the official Airflow image, but the local Docker daemon is unavailable and must be started before runtime validation. | Day 6 follow-up |

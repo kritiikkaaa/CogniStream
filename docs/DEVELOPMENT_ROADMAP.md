@@ -14,7 +14,7 @@ Only the current day’s tasks may be implemented. Status reflects the repositor
 | 6 | 18 Dec 2026 | Configure local Airflow; implement daily ingestion DAG, retries, dependencies, logs, and raw JSON output. | Configuration and code complete — 65 tests and Compose rendering verified; Airflow runtime blocked because Docker daemon is unavailable. |
 | 7 | 19 Dec 2026 | Initialize React and Tremor.js; scaffold dashboard, validate Week 1, and prepare Week 1 write-up. | Complete — Vite React/Tailwind/Tremor synthetic-preview shell, 5 frontend tests, production build, local-server check, Week 1 validation, and evidence-based write-up verified. |
 | 8 | 20 Dec 2026 | Deploy ClickHouse and verify connectivity. | Deployment configuration and static verification complete — pinned Compose service, health check, safe connection verifier, 7 deployment tests, and Compose rendering verified. Runtime startup/connectivity blocked because Docker daemon is unavailable. |
-| 9 | 21 Dec 2026 | Design unified event schema, timestamp policy, partitions, and ordering. | Planned |
+| 9 | 21 Dec 2026 | Design unified event schema, timestamp policy, partitions, and ordering. | Complete — static-tested `MergeTree` DDL maps the unified contract to UTC millisecond storage, monthly partitions, and developer-timeline ordering. Runtime table application remains blocked by unavailable Docker daemon. |
 | 10 | 22 Dec 2026 | Implement Polars cleanup, normalization, deduplication, and timestamp conversion. | Planned |
 | 11 | 23 Dec 2026 | Implement data-quality validation, rejected records, and idempotent ClickHouse loading. | Planned |
 | 12 | 24 Dec 2026 | Implement baseline analytics and Tremor.js cards using validated mock data. | Planned |

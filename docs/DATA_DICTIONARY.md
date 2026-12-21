@@ -2,7 +2,7 @@
 
 ## Scope and status
 
-This is the Day 2 proposal for a source-neutral normalized event contract. It is validated by `processing/event_contract.py`, but it is **not yet** a deployed ClickHouse schema or a completed transformation pipeline. Day 8 adds a ClickHouse server deployment configuration only; it deliberately creates no tables. Days 3–5 source extractors keep GitHub, Slack, VSCode Activity Watch, and Jira records in memory; the Day 6 raw writer persists source envelopes without mapping them here. The Week 2 schema may add audit columns and physical storage choices without weakening these privacy or timestamp rules.
+This is the Day 2 proposal for a source-neutral normalized event contract. It is validated by `processing/event_contract.py`, but it is **not yet** a deployed ClickHouse table or a completed transformation pipeline. Day 8 adds a ClickHouse server deployment configuration, and Day 9 adds the static-tested physical DDL in `database/clickhouse/schema.sql`; neither is applied to a live local server. Days 3–5 source extractors keep GitHub, Slack, VSCode Activity Watch, and Jira records in memory; the Day 6 raw writer persists source envelopes without mapping them here. Days 10–11 will transform, validate, and load the records without weakening these privacy or timestamp rules.
 
 ## Normalized event contract
 
@@ -13,11 +13,11 @@ This is the Day 2 proposal for a source-neutral normalized event contract. It is
 | `team_id` | string | Yes | Anonymized team identifier, for example `team_alpha`. |
 | `source` | string enum | Yes | One of `github`, `slack`, `vscode_activitywatch`, or `jira`. |
 | `event_type` | string | Yes | Source-specific safe activity label, for example `commit_created` or `notification_received`. |
-| `event_timestamp` | ISO 8601 UTC timestamp string | Yes | Offset-aware input; validator canonicalizes to UTC `Z`, for example `2026-12-14T04:00:00Z`. Planned database representation: `DateTime64(3, 'UTC')`. |
-| `duration_seconds` | non-negative number | No | Applies to events with duration, such as IDE sessions or idle periods. Omit when unavailable. |
+| `event_timestamp` | ISO 8601 UTC timestamp string | Yes | Offset-aware input; validator canonicalizes to UTC `Z`, for example `2026-12-14T04:00:00Z`. Day 9 physical representation: `DateTime64(3, 'UTC')`. |
+| `duration_seconds` | non-negative number | No | Applies to events with duration, such as IDE sessions or idle periods. Omit when unavailable. Day 9 physical representation: `Nullable(Decimal64(3))`. |
 | `project_id` | string | No | Anonymized project/repository/ticket grouping identifier, for example `proj_cognistream`. |
 | `interruption_category` | string | No | Controlled categories will be finalized with the flow methodology; examples include `automated_ci_cd_alert`, `mention`, `meeting`, and `application_switch`. |
-| `metadata` | JSON object | Yes | Safe source-specific context only, for example `{"repository": "synthetic-repository"}`. Must be JSON-serializable. |
+| `metadata` | JSON object | Yes | Safe source-specific context only, for example `{"repository": "synthetic-repository"}`. Must be JSON-serializable. Day 9 stores its canonical serialized form in a ClickHouse `String`; it is not a raw-payload field. |
 
 The contract accepts no other top-level fields. This forces source-specific, safe details into `metadata` and prevents accidental inclusion of raw provider content. `metadata` must never contain source code, private message body, keystrokes, real names, emails, tokens, or credentials.
 
@@ -27,6 +27,12 @@ The contract accepts no other top-level fields. This forces source-specific, saf
 - The validation boundary rejects timestamps without timezone information.
 - The normalized value is UTC and ends with `Z`.
 - Extraction time, ingestion time, and Airflow run time are separate audit concepts and will be introduced with the raw-storage and schema work; they must not replace source event time.
+
+## Day 9 physical ClickHouse design
+
+`database/clickhouse/schema.sql` maps the contract to `cognistream.developer_events`. It adds the derived `event_date Date MATERIALIZED toDate(event_timestamp)` for `toYYYYMM(event_date)` monthly partitions, plus `ingested_at DateTime64(3, 'UTC')` and `schema_version UInt8` audit columns. The sort key is `(team_id, developer_id, event_timestamp, event_id)` and the sparse primary key is its timeline-oriented prefix `(team_id, developer_id, event_timestamp)`.
+
+This table deliberately has no raw JSON column, no flow metric, and no idempotency engine. `event_id` is retained for Day 11 deduplication/loading logic, because ClickHouse primary keys do not enforce uniqueness. See [the detailed schema design](../database/clickhouse/SCHEMA.md) for physical types, timestamp rules, and runtime application instructions.
 
 ## Source-specific examples
 

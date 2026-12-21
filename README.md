@@ -6,7 +6,7 @@ CogniStream is a developer-focused analytics platform for identifying engineerin
 
 ## Current status
 
-**Day 8 — ClickHouse deployment configuration (20 December 2026).** The repository now includes a pinned ClickHouse 25.8 LTS Docker Compose configuration, loopback-only ports, password-required local user, persistent named volumes, and a connection verifier. The configuration renders and 72 Python tests pass, but Docker's daemon is unavailable locally; no image pull, database startup, or successful ClickHouse connection is claimed yet.
+**Day 9 — Unified ClickHouse event schema (21 December 2026).** The repository now includes a tested normalized-event DDL with UTC millisecond timestamps, monthly partitions, a developer-timeline ordering key, and explicit raw-data separation. Static checks pass, but Docker's daemon is unavailable locally; the ClickHouse service and schema have not been applied or queried.
 
 ## Planned architecture
 
@@ -62,6 +62,6 @@ The local development server binds to `127.0.0.1:5173`. Baseline supporting metr
 
 ## ClickHouse local deployment
 
-The Day 8 ClickHouse service lives in `database/clickhouse/`. It is a single local server for synthetic development data only; no physical schema or data loading is included yet. Copy `.env.example` to ignored `.env`, replace `CLICKHOUSE_PASSWORD=CHANGE_ME`, start Docker Desktop, then follow the checked connection steps in [the ClickHouse deployment guide](database/clickhouse/README.md). The service binds to `127.0.0.1` rather than a public interface.
+The Day 8 ClickHouse service lives in `database/clickhouse/`. It is a single local server for synthetic development data only. The Day 9 physical schema is documented in [the schema design guide](database/clickhouse/SCHEMA.md); normalization and loading are intentionally scheduled for Days 10–11. Copy `.env.example` to ignored `.env`, replace `CLICKHOUSE_PASSWORD=CHANGE_ME`, start Docker Desktop, then follow the checked connection steps in [the ClickHouse deployment guide](database/clickhouse/README.md). The service binds to `127.0.0.1` rather than a public interface.
 
 See `AGENTS.md` before continuing the project in a future session. Do not commit `.env`, private API credentials, assignment letters, personal details, or real developer telemetry.

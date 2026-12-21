@@ -1,6 +1,6 @@
 # Local ClickHouse deployment
 
-This Day 8 configuration deploys a **single local ClickHouse server** for the CogniStream synthetic-data project. It deliberately creates no tables, schemas, users beyond the one configured account, transformations, or analytical queries. Physical event-schema design begins on Day 9.
+This Day 8 configuration deploys a **single local ClickHouse server** for the CogniStream synthetic-data project. It deliberately creates no tables, schemas, users beyond the one configured account, transformations, or analytical queries. Day 9 supplies the un-applied normalized-event DDL and its storage decisions in [SCHEMA.md](SCHEMA.md). Use its application instructions only after Docker is available; do not insert or transform data as part of schema setup.
 
 ## Safety and persistence
 
