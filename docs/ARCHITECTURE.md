@@ -2,7 +2,7 @@
 
 ## Status
 
-This is the **target design**, not a claim that the platform is operational. On Day 9, the repository includes deterministic mock sources, in-memory extractors, a daily Airflow DAG, raw-event persistence code, a Vite React/Tremor dashboard shell, a pinned ClickHouse Docker Compose configuration, and a static-tested physical unified-event DDL. The dashboard renders safe, fixed fixture-count previews only; it is not connected to an API and does not calculate developer metrics. Docker Compose configuration renders successfully, but the local Docker daemon is unavailable, so neither Airflow nor ClickHouse container runtime evidence is available. Polars processing, data loading, production dashboard metrics, and FastAPI remain scheduled for later days.
+This is the **target design**, not a claim that the platform is operational. On Day 10, the repository includes deterministic mock sources, in-memory extractors, a daily Airflow DAG, raw-event persistence code, a Polars raw-envelope normalizer, a Vite React/Tremor dashboard shell, a pinned ClickHouse Docker Compose configuration, and a static-tested physical unified-event DDL. The dashboard renders safe, fixed fixture-count previews only; it is not connected to an API and does not calculate developer metrics. Docker Compose configuration renders successfully, but the local Docker daemon is unavailable, so neither Airflow nor ClickHouse container runtime evidence is available. Rejected-record persistence, data loading, production dashboard metrics, and FastAPI remain scheduled for later days.
 
 ## Data flow
 
@@ -38,7 +38,7 @@ flowchart LR
 | Python extractors | Read mock provider payloads safely. All four source extractors validate in-memory raw event shape and privacy constraints; raw JSON output is deferred. | Days 3–5 complete; raw output: Day 6 |
 | Apache Airflow | Orchestrate daily extraction with parallel source tasks, retries, task logs, and a final raw-output manifest task. | Day 6 configuration and static validation complete; container runtime blocked; Day 13 integration planned |
 | Raw JSON storage | Atomically retain source-faithful, synthetic payload envelopes separately for replay and debugging. | Day 6 writer/unit tests complete; Airflow-run output blocked pending Docker daemon |
-| Polars | Validate, clean, deduplicate, normalize timestamps, sessionize activity, and calculate selected analytics. | Days 10 and 16 |
+| Polars | Day 10 reads raw envelopes in memory, whitelists safe source details, validates the unified contract, cleans records, converts timestamps to UTC milliseconds, and deterministically deduplicates event IDs. It does not retain rejects, load data, sessionize, or calculate metrics. | Day 10 normalization complete; Day 16 sessionization planned |
 | ClickHouse | Day 8 provides a pinned local Docker Compose deployment, loopback-only ports, named volumes, password-required configured user, health check, and a safe HTTP connection verifier. Day 9 adds the unified `MergeTree` event DDL: UTC `DateTime64(3)`, materialized date, monthly partitions, and developer-timeline ordering. | Deployment configuration: Day 8; DDL/static schema tests: Day 9; loading/query work: Days 10–13 |
 | SQL analytics | Provide reproducible developer/team aggregates, flow blocks, interruption attribution, and context-switch calculations. | Days 12 and 17–19 |
 | FastAPI | Provide authenticated/configured, aggregated, validated, error-safe data endpoints without exposing raw private data. | Days 22–24 |
@@ -48,8 +48,8 @@ flowchart LR
 
 1. A source adapter emits a raw, source-specific synthetic payload. Days 3–5 implement this boundary for GitHub, Slack, VSCode Activity Watch, and Jira.
 2. The Day 6 raw writer stores each source independently with source, extraction time, and sanitized run identifier. Its temporary-directory tests pass; container-run output awaits Docker runtime availability.
-3. The transformer maps privacy-safe data to the unified event contract defined in `DATA_DICTIONARY.md`.
-4. The contract validator rejects invalid, naïve-timezone, or unexpected top-level records. Rejections will be handled and retained separately on Day 11.
+3. The Day 10 transformer maps privacy-safe source fields to the unified event contract, canonicalizes safe metadata, uses Polars to convert source times to UTC milliseconds, and retains the first occurrence of each event ID. It returns an in-memory DataFrame only.
+4. The contract validator rejects invalid, naïve-timezone, or unexpected top-level records. Rejections will be handled and retained separately on Day 11; Day 10 raises a transformation error and writes no rejection output.
 5. Day 9 maps valid normalized events to a `MergeTree` DDL; Day 11 will implement idempotent loading. The DDL is not a uniqueness guarantee by itself.
 6. The analytical layer returns aggregates and documented proxies, never raw source content, to FastAPI and the dashboard. Until that layer exists, the Day 7 frontend shows only safe fixed fixture counts and must not be represented as an analytical result.
 

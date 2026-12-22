@@ -12,7 +12,9 @@ license = { text = "Proprietary" }
 authors = [
   { name = "Kritika" },
 ]
-dependencies = []
+dependencies = [
+  "polars==1.32.2",
+]
 
 [project.optional-dependencies]
 dev = [

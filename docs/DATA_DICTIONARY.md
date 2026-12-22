@@ -2,7 +2,7 @@
 
 ## Scope and status
 
-This is the Day 2 proposal for a source-neutral normalized event contract. It is validated by `processing/event_contract.py`, but it is **not yet** a deployed ClickHouse table or a completed transformation pipeline. Day 8 adds a ClickHouse server deployment configuration, and Day 9 adds the static-tested physical DDL in `database/clickhouse/schema.sql`; neither is applied to a live local server. Days 3–5 source extractors keep GitHub, Slack, VSCode Activity Watch, and Jira records in memory; the Day 6 raw writer persists source envelopes without mapping them here. Days 10–11 will transform, validate, and load the records without weakening these privacy or timestamp rules.
+This is the Day 2 proposal for a source-neutral normalized event contract. Day 10 implements an in-memory Polars transformation in `processing/normalization.py`; it maps Day 6 raw envelopes to this contract, safely serializes whitelisted metadata, deduplicates event IDs, and converts timestamps to UTC milliseconds. It does **not** retain rejects, persist processed data, or load ClickHouse. Day 8 adds a ClickHouse server deployment configuration, and Day 9 adds the static-tested physical DDL in `database/clickhouse/schema.sql`; neither is applied to a live local server.
 
 ## Normalized event contract
 
@@ -26,7 +26,25 @@ The contract accepts no other top-level fields. This forces source-specific, saf
 - Event producers provide ISO 8601 timestamps with either an explicit numeric offset or `Z`.
 - The validation boundary rejects timestamps without timezone information.
 - The normalized value is UTC and ends with `Z`.
-- Extraction time, ingestion time, and Airflow run time are separate audit concepts and will be introduced with the raw-storage and schema work; they must not replace source event time.
+- Extraction time, ingestion time, and Airflow run time are separate audit concepts; they must not replace source event time.
+- Day 10 parses valid source timestamps through Polars, converts their instants to `Datetime('ms', 'UTC')`, and truncates sub-millisecond precision. The Day 11 loader will map that value to ClickHouse `DateTime64(3, 'UTC')`.
+
+## Day 10 normalized processing representation
+
+`normalize_raw_envelopes()` and `normalize_raw_files()` return an in-memory
+Polars DataFrame with the contract fields in ClickHouse insertion order. Required
+identifiers and dimensions are cleaned strings; `event_timestamp` is
+`Datetime('ms', 'UTC')`; `duration_seconds` is nullable `Decimal(18, 3)`; and
+`metadata` is canonical JSON text containing only source-specific allowlisted
+attributes. Nullable optional fields are represented as null rather than absent
+columns to match the Day 9 physical schema.
+
+Deduplication is deterministic: when multiple raw events use the same global
+`event_id`, the first supplied event is retained before output is sorted by team,
+developer, time, and event ID. Day 10 raises a `NormalizationError` for a
+malformed envelope or invalid contract record; Day 11 will introduce rejected
+record retention and data-quality reporting rather than silently discarding
+those records.
 
 ## Day 9 physical ClickHouse design
 
@@ -45,7 +63,7 @@ This table deliberately has no raw JSON column, no flow metric, and no idempoten
 
 ## Raw payload separation
 
-The Days 3–5 extractors validate source-shaped synthetic records in memory. Day 6 adds an atomic raw JSON envelope at `data/raw/<safe-run-id>/<source>.json`, including format version, source, synthetic marker, extraction time, event count, and source-shaped events. Normalization will read the stored records and emit the contract above. Raw payloads must not be embedded in `metadata`, and the dashboard/API must use aggregates rather than raw records. The raw writer is unit-tested; Airflow container execution is pending Docker daemon availability. Retention and rejected-record handling are scheduled for Day 11.
+The Days 3–5 extractors validate source-shaped synthetic records in memory. Day 6 adds an atomic raw JSON envelope at `data/raw/<safe-run-id>/<source>.json`, including format version, source, synthetic marker, extraction time, event count, and source-shaped events. Day 10 reads those envelopes without modifying them and emits the in-memory representation above. Raw payloads must not be embedded in `metadata`, and the dashboard/API must use aggregates rather than raw records. The raw writer and normalization boundary are unit-tested; Airflow container execution is pending Docker daemon availability. Retention and rejected-record handling are scheduled for Day 11.
 
 ## Day 7 frontend-preview boundary
 

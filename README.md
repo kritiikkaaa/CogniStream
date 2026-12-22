@@ -6,7 +6,7 @@ CogniStream is a developer-focused analytics platform for identifying engineerin
 
 ## Current status
 
-**Day 9 — Unified ClickHouse event schema (21 December 2026).** The repository now includes a tested normalized-event DDL with UTC millisecond timestamps, monthly partitions, a developer-timeline ordering key, and explicit raw-data separation. Static checks pass, but Docker's daemon is unavailable locally; the ClickHouse service and schema have not been applied or queried.
+**Day 10 — Polars normalization (22 December 2026).** The repository now transforms synthetic Day 6 raw envelopes in memory into a deduplicated unified Polars DataFrame. The transformer whitelists safe source metadata, converts offset-aware source timestamps to UTC milliseconds, and retains the first occurrence of each event ID. It does not yet persist rejected records or load ClickHouse; both are Day 11 work. Docker's daemon is still unavailable locally, so the ClickHouse service and schema have not been applied or queried.
 
 ## Planned architecture
 
@@ -37,13 +37,20 @@ The mock sources model GitHub, Slack, VSCode Activity Watch, and Jira events usi
 - [Daily progress evidence](docs/DAILY_PROGRESS.md)
 - [Requirements traceability](docs/REQUIREMENTS_TRACEABILITY.md)
 
-## Foundation verification
+## Python setup and verification
 
-The Day 2–3 tests use only the Python standard library:
+The Day 10 processor pins `polars==1.32.2`, a stable release compatible with the
+project host's Python 3.9 runtime. Install the project dependencies, then run
+the complete Python suite:
 
 ```bash
-python3 -m unittest discover -s tests -v
+python3 -m pip install -e ".[dev]"
+PYTHONPYCACHEPREFIX=/tmp/cognistream-python-cache python3 -m unittest discover -s tests -v
 ```
+
+`processing/normalization.py` accepts Day 6 raw JSON envelopes or raw-file
+paths and returns an in-memory Polars DataFrame. It performs no database writes,
+rejected-record persistence, or analytics calculations.
 
 ## Frontend scaffold
 

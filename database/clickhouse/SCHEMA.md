@@ -2,9 +2,9 @@
 
 ## Status and scope
 
-This is the Day 9 physical storage design for normalized CogniStream events. The DDL is in `schema.sql` and has static unit-test and Compose-configuration evidence. It has **not** been applied to a live server because Docker Desktop is unavailable locally; no table, row, or query result is claimed.
+This is the Day 9 physical storage design for normalized CogniStream events. The DDL is in `schema.sql` and has static unit-test and Compose-configuration evidence. Day 10 now supplies an in-memory Polars DataFrame matching its insertion columns, but the DDL has **not** been applied to a live server because Docker Desktop is unavailable locally; no table, row, or query result is claimed.
 
-The schema intentionally does not implement Day 10 normalization, Day 11 quality/deduplication/loading, Day 12 metrics, or later analytical queries. Raw source payloads remain separate in raw JSON storage and are not columns in this table.
+The schema intentionally does not implement Day 11 quality/rejection/idempotent loading, Day 12 metrics, or later analytical queries. Day 10 normalization remains in memory and does not load this table. Raw source payloads remain separate in raw JSON storage and are not columns in this table.
 
 ## Logical-to-physical mapping
 
@@ -27,7 +27,7 @@ The schema intentionally does not implement Day 10 normalization, Day 11 quality
 ## Timestamp policy
 
 1. A source event time must arrive as an offset-aware ISO 8601 value.
-2. Day 10 will parse it, reject naïve/invalid values, convert it to UTC, and retain up to milliseconds.
+2. Day 10 parses it, rejects naïve/invalid values through the contract boundary, converts it to UTC, and truncates to milliseconds in Polars.
 3. `event_timestamp DateTime64(3, 'UTC')` stores the event instant with UTC column metadata. `event_date` is materialized from that UTC value.
 4. `ingested_at` records when ClickHouse accepts the normalized row. It is an audit value, not a substitute for source-event time, Airflow run time, or extraction time.
 5. Client, server, and display time zones must not change stored event instants. Any future presentation-layer conversion occurs only after querying UTC data.
