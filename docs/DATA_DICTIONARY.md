@@ -65,6 +65,15 @@ This table deliberately has no raw JSON column, no flow metric, and no idempoten
 
 The Days 3–5 extractors validate source-shaped synthetic records in memory. Day 6 adds an atomic raw JSON envelope at `data/raw/<safe-run-id>/<source>.json`, including format version, source, synthetic marker, extraction time, event count, and source-shaped events. Day 10 reads those envelopes without modifying them and emits the in-memory representation above. Day 11 writes rejected-record manifests at `data/rejected/<safe-run-id>/quality_rejections.json` only when necessary; these manifests never repeat raw fields or metadata. Raw payloads must not be embedded in `metadata`, and the dashboard/API must use aggregates rather than raw records. The raw writer, normalization, quality, and rejection boundaries are unit-tested; Airflow container execution is pending Docker daemon availability.
 
+## Day 12 metric boundary
+
+The Day 12 baseline calculator consumes only the Day 11-valid normalized
+DataFrame. It reads `metadata.commit_count` only for normalized
+`commit_created` events and sums `duration_seconds` only for
+`coding_session` events. The resulting metrics are safe aggregates over
+synthetic data; no dashboard component receives raw rows or metadata. See
+`BASELINE_METRICS.md` for formulas, snapshot values, and explicit exclusions.
+
 ## Day 7 frontend-preview boundary
 
 The Week 1 React/Tremor scaffold does not consume raw payloads, normalized events, or the proposed contract directly. Its `frontend/src/data/dashboardPreview.ts` contains four fixed, clearly labelled synthetic fixture counts (two records for each source) solely to verify dashboard rendering. Those values are not a production data model, a productivity metric, a flow measurement, or an API response. Normalized-event fields must remain the only basis for later calculated dashboard results after the scheduled transformation, storage, and API work.

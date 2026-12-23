@@ -2,7 +2,7 @@
 
 ## Status
 
-This is the **target design**, not a claim that the platform is operational. On Day 11, the repository includes deterministic mock sources, in-memory extractors, a daily Airflow DAG, raw-event persistence code, Polars normalization and quality validation, privacy-safe rejected-record manifests, a Vite React/Tremor dashboard shell, a pinned ClickHouse Docker Compose configuration, and a static-tested physical unified-event DDL with an idempotent HTTP loading client. The dashboard renders safe, fixed fixture-count previews only; it is not connected to an API and does not calculate developer metrics. Docker Compose configuration renders successfully, but the local Docker daemon is unavailable, so neither Airflow nor ClickHouse container runtime evidence is available. Production dashboard metrics and FastAPI remain scheduled for later days.
+This is the **target design**, not a claim that the platform is operational. On Day 12, the repository includes deterministic mock sources, in-memory extractors, a daily Airflow DAG, raw-event persistence code, Polars normalization and quality validation, privacy-safe rejected-record manifests, a Polars baseline-metric calculation, static ClickHouse baseline SQL, a Vite React/Tremor dashboard with tested synthetic baseline cards, a pinned ClickHouse Docker Compose configuration, and a static-tested physical unified-event DDL with an idempotent HTTP loading client. The dashboard is not connected to an API and makes no productivity, clinical, flow-state, or cognitive-load claim. Docker Compose configuration renders successfully, but the local Docker daemon is unavailable, so neither Airflow nor ClickHouse container runtime evidence is available. FastAPI and advanced analytical work remain scheduled for later days.
 
 ## Data flow
 
@@ -40,9 +40,9 @@ flowchart LR
 | Raw JSON storage | Atomically retain source-faithful, synthetic payload envelopes separately for replay and debugging. | Day 6 writer/unit tests complete; Airflow-run output blocked pending Docker daemon |
 | Polars | Day 10 reads raw envelopes in memory, whitelists safe source details, validates the unified contract, cleans records, converts timestamps to UTC milliseconds, and deterministically deduplicates event IDs. Day 11 quality-checks the normalized DataFrame and creates redacted rejection manifests when needed. | Day 10–11 transformation/quality complete; Day 16 sessionization planned |
 | ClickHouse | Day 8 provides a pinned local Docker Compose deployment, loopback-only ports, named volumes, password-required configured user, health check, and a safe HTTP connection verifier. Day 9 adds the unified `MergeTree` event DDL. Day 11 adds an HTTP `JSONEachRow` loader that omits existing event IDs and uses deterministic insert tokens. | Configuration: Day 8; DDL/static schema tests: Day 9; static loader tests: Day 11; runtime loading/query work pending Docker |
-| SQL analytics | Provide reproducible developer/team aggregates, flow blocks, interruption attribution, and context-switch calculations. | Days 12 and 17–19 |
+| SQL analytics | Day 12 provides a static, unexecuted ClickHouse baseline aggregate query. It reports only commits, IDE coding hours, pull requests, Slack activity, Jira activity, and validated event count. | Baseline SQL: Day 12 complete; runtime execution and advanced analytics: Days 13 and 17–19 |
 | FastAPI | Provide authenticated/configured, aggregated, validated, error-safe data endpoints without exposing raw private data. | Days 22–24 |
-| React + Tremor.js | Day 7 provides a tested Vite/React/Tailwind/Tremor shell with static synthetic fixture previews and an explicit analytics-pending state. It will later present validated metrics, timelines, breakdowns, filters, and API states. | Static scaffold: Day 7 complete; metrics: Day 12; advanced UI/API work: Days 20–26 |
+| React + Tremor.js | Day 7 provides a tested Vite/React/Tailwind/Tremor shell. Day 12 adds five cards and a source-coverage chart from a tested, deterministic validated-synthetic snapshot, plus visible advanced-analytics boundaries. It will later present live metrics, timelines, breakdowns, filters, and API states. | Scaffold: Day 7; static baseline cards: Day 12 complete; advanced UI/API work: Days 20–26 |
 
 ## Event boundaries
 
@@ -51,7 +51,7 @@ flowchart LR
 3. The Day 10 transformer maps privacy-safe source fields to the unified event contract, canonicalizes safe metadata, uses Polars to convert source times to UTC milliseconds, and retains the first occurrence of each event ID. It returns an in-memory DataFrame only.
 4. The Day 11 quality boundary withholds invalid rows, writes only redacted reason/index/source evidence when requested, and supplies valid rows to the loader. It does not modify raw data.
 5. Day 9 maps valid normalized events to a `MergeTree` DDL. Day 11's loader checks existing event IDs and assigns a stable token to every insert batch because the DDL itself is not a uniqueness guarantee.
-6. The analytical layer returns aggregates and documented proxies, never raw source content, to FastAPI and the dashboard. Until that layer exists, the Day 7 frontend shows only safe fixed fixture counts and must not be represented as an analytical result.
+6. The analytical layer returns aggregates and documented proxies, never raw source content, to FastAPI and the dashboard. Day 12 provides only a local deterministic baseline snapshot; its static SQL has not run and its cards are not API-backed. Advanced behavioral-proxy analytics remain future work.
 
 ## Data and privacy design
 

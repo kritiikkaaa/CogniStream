@@ -4,20 +4,22 @@ import { describe, expect, it } from "vitest";
 import { Dashboard } from "./Dashboard";
 
 describe("Dashboard", () => {
-  it("renders the synthetic-data boundary and every Week 1 source", () => {
+  it("renders the Day 12 validated-synthetic baseline cards", () => {
     const markup = renderToStaticMarkup(<Dashboard />);
 
-    expect(markup).toContain("Synthetic data preview");
-    expect(markup).toContain("GitHub");
-    expect(markup).toContain("Slack");
-    expect(markup).toContain("VSCode Activity Watch");
-    expect(markup).toContain("Jira");
+    expect(markup).toContain("Validated synthetic snapshot");
+    expect(markup).toContain("Baseline supporting metrics");
+    expect(markup).toContain("Total commits");
+    expect(markup).toContain("IDE coding hours");
+    expect(markup).toContain("1.75 h");
+    expect(markup).toContain("Validated events");
   });
 
-  it("makes the Day 7 analytical boundary visible", () => {
+  it("keeps advanced-analysis and productivity boundaries visible", () => {
     const markup = renderToStaticMarkup(<Dashboard />);
 
-    expect(markup).toContain("Analytics intentionally pending");
-    expect(markup).toContain("does not infer cognitive state or report productivity");
+    expect(markup).toContain("Advanced analytics intentionally pending");
+    expect(markup).toContain("rather than a productivity ranking");
+    expect(markup).toContain("no clinical or productivity claim");
   });
 });

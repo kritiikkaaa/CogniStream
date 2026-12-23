@@ -1,0 +1,27 @@
+{
+  "fixture_metadata": {
+    "description": "Day 12 validated synthetic baseline-metric snapshot for frontend rendering tests.",
+    "methodology_version": "1.0",
+    "seed": 20261214,
+    "synthetic": true
+  },
+  "metrics": {
+    "total_commits": 2,
+    "ide_coding_hours": 1.75,
+    "pull_requests_opened": 1,
+    "slack_activity_events": 4,
+    "jira_ticket_events": 3,
+    "normalized_event_count": 13,
+    "quality_rejection_count": 0
+  },
+  "source_event_counts": [
+    { "source": "github", "label": "GitHub", "validated_events": 3 },
+    { "source": "slack", "label": "Slack", "validated_events": 4 },
+    {
+      "source": "vscode_activitywatch",
+      "label": "VSCode Activity Watch",
+      "validated_events": 3
+    },
+    { "source": "jira", "label": "Jira", "validated_events": 3 }
+  ]
+}

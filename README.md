@@ -6,7 +6,7 @@ CogniStream is a developer-focused analytics platform for identifying engineerin
 
 ## Current status
 
-**Day 11 — Data quality and idempotent loading (23 December 2026).** The repository now validates normalized synthetic events, retains redacted rejection evidence, and implements an idempotent ClickHouse HTTP loader. The loader skips known event IDs and assigns deterministic retry tokens, but no schema or record has been applied to a live server because Docker's daemon is unavailable locally.
+**Day 12 — Baseline supporting metrics and Tremor cards (24 December 2026).** The dashboard now renders a tested deterministic synthetic snapshot: total commits, IDE coding hours, pull requests, Slack activity, and validated-event coverage. These are workflow-context metrics only—not a productivity, flow-state, or cognitive-load score. Static ClickHouse SQL is present, but no schema or record has been applied to a live server because Docker's daemon is unavailable locally.
 
 ## Planned architecture
 
@@ -35,6 +35,7 @@ The mock sources model GitHub, Slack, VSCode Activity Watch, and Jira events usi
 - [Day-wise roadmap](docs/DEVELOPMENT_ROADMAP.md)
 - [Proposed data dictionary](docs/DATA_DICTIONARY.md)
 - [Data-quality and loading policy](docs/DATA_QUALITY.md)
+- [Baseline-metric methodology](docs/BASELINE_METRICS.md)
 - [Daily progress evidence](docs/DAILY_PROGRESS.md)
 - [Requirements traceability](docs/REQUIREMENTS_TRACEABILITY.md)
 
