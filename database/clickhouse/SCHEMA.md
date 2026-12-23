@@ -2,9 +2,9 @@
 
 ## Status and scope
 
-This is the Day 9 physical storage design for normalized CogniStream events. The DDL is in `schema.sql` and has static unit-test and Compose-configuration evidence. Day 10 now supplies an in-memory Polars DataFrame matching its insertion columns, but the DDL has **not** been applied to a live server because Docker Desktop is unavailable locally; no table, row, or query result is claimed.
+This is the Day 9 physical storage design for normalized CogniStream events. The DDL is in `schema.sql` and has static unit-test and Compose-configuration evidence. Day 10 supplies an in-memory Polars DataFrame matching its insertion columns, and Day 11 validates that DataFrame before passing valid rows to an idempotent loader. The DDL has **not** been applied to a live server because Docker Desktop is unavailable locally; no table, row, or query result is claimed.
 
-The schema intentionally does not implement Day 11 quality/rejection/idempotent loading, Day 12 metrics, or later analytical queries. Day 10 normalization remains in memory and does not load this table. Raw source payloads remain separate in raw JSON storage and are not columns in this table.
+The schema intentionally does not itself implement Day 11 quality/rejection/idempotent loading, Day 12 metrics, or later analytical queries. Day 11 code remains outside the DDL and has not loaded this table. Raw source payloads remain separate in raw JSON storage and are not columns in this table.
 
 ## Logical-to-physical mapping
 

@@ -2,7 +2,7 @@
 
 ## Scope and status
 
-This is the Day 2 proposal for a source-neutral normalized event contract. Day 10 implements an in-memory Polars transformation in `processing/normalization.py`; it maps Day 6 raw envelopes to this contract, safely serializes whitelisted metadata, deduplicates event IDs, and converts timestamps to UTC milliseconds. It does **not** retain rejects, persist processed data, or load ClickHouse. Day 8 adds a ClickHouse server deployment configuration, and Day 9 adds the static-tested physical DDL in `database/clickhouse/schema.sql`; neither is applied to a live local server.
+This is the Day 2 proposal for a source-neutral normalized event contract. Day 10 implements an in-memory Polars transformation in `processing/normalization.py`; it maps Day 6 raw envelopes to this contract, safely serializes whitelisted metadata, deduplicates event IDs, and converts timestamps to UTC milliseconds. Day 11 validates the resulting DataFrame, writes redacted rejection evidence when needed, and provides valid rows to an idempotent ClickHouse loader. No runtime server, rejected-output file, or database row is claimed. Day 8 adds a ClickHouse server deployment configuration, and Day 9 adds the static-tested physical DDL in `database/clickhouse/schema.sql`.
 
 ## Normalized event contract
 
@@ -42,9 +42,9 @@ columns to match the Day 9 physical schema.
 Deduplication is deterministic: when multiple raw events use the same global
 `event_id`, the first supplied event is retained before output is sorted by team,
 developer, time, and event ID. Day 10 raises a `NormalizationError` for a
-malformed envelope or invalid contract record; Day 11 will introduce rejected
-record retention and data-quality reporting rather than silently discarding
-those records.
+malformed envelope or invalid contract record. Day 11 additionally evaluates
+the normalized rows, keeps only valid records for loading, and records redacted
+reason/index/source rejection evidence rather than silently discarding failures.
 
 ## Day 9 physical ClickHouse design
 
@@ -63,7 +63,7 @@ This table deliberately has no raw JSON column, no flow metric, and no idempoten
 
 ## Raw payload separation
 
-The Days 3–5 extractors validate source-shaped synthetic records in memory. Day 6 adds an atomic raw JSON envelope at `data/raw/<safe-run-id>/<source>.json`, including format version, source, synthetic marker, extraction time, event count, and source-shaped events. Day 10 reads those envelopes without modifying them and emits the in-memory representation above. Raw payloads must not be embedded in `metadata`, and the dashboard/API must use aggregates rather than raw records. The raw writer and normalization boundary are unit-tested; Airflow container execution is pending Docker daemon availability. Retention and rejected-record handling are scheduled for Day 11.
+The Days 3–5 extractors validate source-shaped synthetic records in memory. Day 6 adds an atomic raw JSON envelope at `data/raw/<safe-run-id>/<source>.json`, including format version, source, synthetic marker, extraction time, event count, and source-shaped events. Day 10 reads those envelopes without modifying them and emits the in-memory representation above. Day 11 writes rejected-record manifests at `data/rejected/<safe-run-id>/quality_rejections.json` only when necessary; these manifests never repeat raw fields or metadata. Raw payloads must not be embedded in `metadata`, and the dashboard/API must use aggregates rather than raw records. The raw writer, normalization, quality, and rejection boundaries are unit-tested; Airflow container execution is pending Docker daemon availability.
 
 ## Day 7 frontend-preview boundary
 

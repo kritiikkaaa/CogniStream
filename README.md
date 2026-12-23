@@ -6,7 +6,7 @@ CogniStream is a developer-focused analytics platform for identifying engineerin
 
 ## Current status
 
-**Day 10 — Polars normalization (22 December 2026).** The repository now transforms synthetic Day 6 raw envelopes in memory into a deduplicated unified Polars DataFrame. The transformer whitelists safe source metadata, converts offset-aware source timestamps to UTC milliseconds, and retains the first occurrence of each event ID. It does not yet persist rejected records or load ClickHouse; both are Day 11 work. Docker's daemon is still unavailable locally, so the ClickHouse service and schema have not been applied or queried.
+**Day 11 — Data quality and idempotent loading (23 December 2026).** The repository now validates normalized synthetic events, retains redacted rejection evidence, and implements an idempotent ClickHouse HTTP loader. The loader skips known event IDs and assigns deterministic retry tokens, but no schema or record has been applied to a live server because Docker's daemon is unavailable locally.
 
 ## Planned architecture
 
@@ -34,6 +34,7 @@ The mock sources model GitHub, Slack, VSCode Activity Watch, and Jira events usi
 - [Target architecture](docs/ARCHITECTURE.md)
 - [Day-wise roadmap](docs/DEVELOPMENT_ROADMAP.md)
 - [Proposed data dictionary](docs/DATA_DICTIONARY.md)
+- [Data-quality and loading policy](docs/DATA_QUALITY.md)
 - [Daily progress evidence](docs/DAILY_PROGRESS.md)
 - [Requirements traceability](docs/REQUIREMENTS_TRACEABILITY.md)
 
@@ -51,6 +52,10 @@ PYTHONPYCACHEPREFIX=/tmp/cognistream-python-cache python3 -m unittest discover -
 `processing/normalization.py` accepts Day 6 raw JSON envelopes or raw-file
 paths and returns an in-memory Polars DataFrame. It performs no database writes,
 rejected-record persistence, or analytics calculations.
+
+`processing/data_quality.py` separates valid normalized rows from failures and
+can write a privacy-safe rejection manifest. Only its valid output belongs in
+`database/clickhouse/load_events.py`; see the [data-quality policy](docs/DATA_QUALITY.md).
 
 ## Frontend scaffold
 

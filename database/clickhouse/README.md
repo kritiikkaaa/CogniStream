@@ -1,6 +1,6 @@
 # Local ClickHouse deployment
 
-This Day 8 configuration deploys a **single local ClickHouse server** for the CogniStream synthetic-data project. It deliberately creates no tables, schemas, users beyond the one configured account, transformations, or analytical queries. Day 9 supplies the un-applied normalized-event DDL and its storage decisions in [SCHEMA.md](SCHEMA.md). Use its application instructions only after Docker is available; do not insert or transform data as part of schema setup.
+This Day 8 configuration deploys a **single local ClickHouse server** for the CogniStream synthetic-data project. It deliberately creates no tables, schemas, users beyond the one configured account, transformations, or analytical queries. Day 9 supplies the un-applied normalized-event DDL and its storage decisions in [SCHEMA.md](SCHEMA.md). Day 11 supplies quality validation and an idempotent loader, but neither has run against a live server. Use the schema/application instructions only after Docker is available.
 
 ## Safety and persistence
 
@@ -41,6 +41,17 @@ This Day 8 configuration deploys a **single local ClickHouse server** for the Co
    ```
 
 The expected successful result includes a ClickHouse version, the `cognistream` database, and `1` as the final field. Record actual output in the daily progress log; never invent a version or connection result.
+
+## Day 11 loading boundary
+
+After the schema is applied, later orchestration may call
+`processing.data_quality.validate_normalized_events()` followed by
+`database.clickhouse.load_events.load_validated_events()` with only the valid
+DataFrame. The loader uses `JSONEachRow`, looks up existing event IDs first, and
+sets a deterministic `insert_deduplication_token` for each submitted batch.
+Rejected rows go only to an ignored, redacted manifest under `data/rejected/`.
+No live insert command or row-count result is documented until the local service
+is actually running.
 
 ## Stop the service
 
