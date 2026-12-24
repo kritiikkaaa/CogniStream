@@ -2,19 +2,34 @@ name: cognistream-airflow
 
 services:
   airflow:
-    image: "${AIRFLOW_IMAGE:-apache/airflow:3.4.1}"
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        AIRFLOW_IMAGE: "${AIRFLOW_IMAGE:-apache/airflow:3.4.1}"
+    image: "${COGNISTREAM_AIRFLOW_IMAGE:-cognistream-airflow:3.4.1}"
     command: ["airflow", "standalone"]
     environment:
       AIRFLOW__CORE__DAGS_FOLDER: /opt/airflow/dags
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
       AIRFLOW__LOGGING__BASE_LOG_FOLDER: /opt/airflow/logs
       COGNISTREAM_RAW_DATA_DIR: /opt/airflow/project/data/raw
+      COGNISTREAM_REJECTED_DATA_DIR: /opt/airflow/project/data/rejected
       COGNISTREAM_SYNTHETIC_SEED: "${COGNISTREAM_SYNTHETIC_SEED:-20261214}"
+      CLICKHOUSE_HOST: "${COGNISTREAM_CLICKHOUSE_HOST:-host.docker.internal}"
+      CLICKHOUSE_PORT: "${CLICKHOUSE_PORT:-8123}"
+      CLICKHOUSE_DATABASE: "${CLICKHOUSE_DATABASE:-cognistream}"
+      CLICKHOUSE_USER: "${CLICKHOUSE_USER:-cognistream}"
+      CLICKHOUSE_PASSWORD: "${CLICKHOUSE_PASSWORD:-CHANGE_ME}"
+      CLICKHOUSE_CONNECT_TIMEOUT_SECONDS: "${CLICKHOUSE_CONNECT_TIMEOUT_SECONDS:-5}"
       PYTHONPATH: /opt/airflow/project
     ports:
       - "127.0.0.1:8080:8080"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - ./dags:/opt/airflow/dags:ro
       - ./logs:/opt/airflow/logs
       - ../:/opt/airflow/project:ro
       - ../data/raw:/opt/airflow/project/data/raw
+      - ../data/rejected:/opt/airflow/project/data/rejected

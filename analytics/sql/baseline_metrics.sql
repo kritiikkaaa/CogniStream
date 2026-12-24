@@ -7,7 +7,7 @@ SELECT
     sumIf(JSONExtractUInt(metadata, 'commit_count'), event_type = 'commit_created')
         AS total_commits,
     round(
-        sumIf(toFloat64OrZero(duration_seconds), event_type = 'coding_session') / 3600,
+        sumIf(ifNull(toFloat64(duration_seconds), 0), event_type = 'coding_session') / 3600,
         2
     ) AS ide_coding_hours,
     countIf(event_type = 'pull_request_opened') AS pull_requests_opened,

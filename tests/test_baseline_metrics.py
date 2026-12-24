@@ -104,6 +104,7 @@ class BaselineMetricsTests(unittest.TestCase):
         ).read_text(encoding="utf-8")
 
         self.assertIn("FROM cognistream.developer_events", sql)
+        self.assertIn("ifNull(toFloat64(duration_seconds), 0)", sql)
         self.assertIn("sumIf", sql)
         self.assertIn("countIf", sql)
         self.assertIn("JSONExtractUInt(metadata, 'commit_count')", sql)

@@ -44,14 +44,13 @@ The expected successful result includes a ClickHouse version, the `cognistream` 
 
 ## Day 11 loading boundary
 
-After the schema is applied, later orchestration may call
+After the schema is applied, Day 13 orchestration calls
 `processing.data_quality.validate_normalized_events()` followed by
 `database.clickhouse.load_events.load_validated_events()` with only the valid
 DataFrame. The loader uses `JSONEachRow`, looks up existing event IDs first, and
 sets a deterministic `insert_deduplication_token` for each submitted batch.
 Rejected rows go only to an ignored, redacted manifest under `data/rejected/`.
-No live insert command or row-count result is documented until the local service
-is actually running.
+The Airflow setup and runtime checks are described in [its guide](../../airflow/README.md). No live insert or row-count result has been verified until the local service is actually running.
 
 ## Stop the service
 

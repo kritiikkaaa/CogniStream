@@ -2,7 +2,7 @@
 
 ## Status
 
-This is the **target design**, not a claim that the platform is operational. On Day 12, the repository includes deterministic mock sources, in-memory extractors, a daily Airflow DAG, raw-event persistence code, Polars normalization and quality validation, privacy-safe rejected-record manifests, a Polars baseline-metric calculation, static ClickHouse baseline SQL, a Vite React/Tremor dashboard with tested synthetic baseline cards, a pinned ClickHouse Docker Compose configuration, and a static-tested physical unified-event DDL with an idempotent HTTP loading client. The dashboard is not connected to an API and makes no productivity, clinical, flow-state, or cognitive-load claim. Docker Compose configuration renders successfully, but the local Docker daemon is unavailable, so neither Airflow nor ClickHouse container runtime evidence is available. FastAPI and advanced analytical work remain scheduled for later days.
+This is the **target design**, not a claim that the platform is operational. Day 13 connects the daily Airflow DAG to the existing raw JSON, Polars normalization, validation, redacted rejection, and idempotent ClickHouse loading components, followed by baseline query timing. The integration has unit and static checks; no Airflow or ClickHouse runtime evidence is available because Docker's daemon is unavailable. The dashboard still uses a synthetic snapshot and is not API-connected. FastAPI and advanced analytical work remain scheduled for later days.
 
 ## Data flow
 
@@ -36,11 +36,11 @@ flowchart LR
 | --- | --- | --- |
 | Mock APIs | Generate reproducible, anonymized source-shaped events and realistic interruption scenarios. GitHub, Slack, VSCode Activity Watch, and Jira mock-source coverage is implemented. | Days 3–5 complete |
 | Python extractors | Read mock provider payloads safely. All four source extractors validate in-memory raw event shape and privacy constraints; raw JSON output is deferred. | Days 3–5 complete; raw output: Day 6 |
-| Apache Airflow | Orchestrate daily extraction with parallel source tasks, retries, task logs, and a final raw-output manifest task. | Day 6 configuration and static validation complete; container runtime blocked; Day 13 integration planned |
+| Apache Airflow | Orchestrate parallel extraction, raw manifest, normalization/quality/loading and baseline-query timing with dependencies, retries and task logs. | Day 13 integration implemented; container runtime blocked |
 | Raw JSON storage | Atomically retain source-faithful, synthetic payload envelopes separately for replay and debugging. | Day 6 writer/unit tests complete; Airflow-run output blocked pending Docker daemon |
 | Polars | Day 10 reads raw envelopes in memory, whitelists safe source details, validates the unified contract, cleans records, converts timestamps to UTC milliseconds, and deterministically deduplicates event IDs. Day 11 quality-checks the normalized DataFrame and creates redacted rejection manifests when needed. | Day 10–11 transformation/quality complete; Day 16 sessionization planned |
 | ClickHouse | Day 8 provides a pinned local Docker Compose deployment, loopback-only ports, named volumes, password-required configured user, health check, and a safe HTTP connection verifier. Day 9 adds the unified `MergeTree` event DDL. Day 11 adds an HTTP `JSONEachRow` loader that omits existing event IDs and uses deterministic insert tokens. | Configuration: Day 8; DDL/static schema tests: Day 9; static loader tests: Day 11; runtime loading/query work pending Docker |
-| SQL analytics | Day 12 provides a static, unexecuted ClickHouse baseline aggregate query. It reports only commits, IDE coding hours, pull requests, Slack activity, Jira activity, and validated event count. | Baseline SQL: Day 12 complete; runtime execution and advanced analytics: Days 13 and 17–19 |
+| SQL analytics | The baseline aggregate reports supporting activity metrics; Day 13 adds a client wall-clock timing task. | Timing code unit-tested; live query and advanced analytics pending |
 | FastAPI | Provide authenticated/configured, aggregated, validated, error-safe data endpoints without exposing raw private data. | Days 22–24 |
 | React + Tremor.js | Day 7 provides a tested Vite/React/Tailwind/Tremor shell. Day 12 adds five cards and a source-coverage chart from a tested, deterministic validated-synthetic snapshot, plus visible advanced-analytics boundaries. It will later present live metrics, timelines, breakdowns, filters, and API states. | Scaffold: Day 7; static baseline cards: Day 12 complete; advanced UI/API work: Days 20–26 |
 
@@ -51,6 +51,7 @@ flowchart LR
 3. The Day 10 transformer maps privacy-safe source fields to the unified event contract, canonicalizes safe metadata, uses Polars to convert source times to UTC milliseconds, and retains the first occurrence of each event ID. It returns an in-memory DataFrame only.
 4. The Day 11 quality boundary withholds invalid rows, writes only redacted reason/index/source evidence when requested, and supplies valid rows to the loader. It does not modify raw data.
 5. Day 9 maps valid normalized events to a `MergeTree` DDL. Day 11's loader checks existing event IDs and assigns a stable token to every insert batch because the DDL itself is not a uniqueness guarantee.
+   Day 13 connects these boundaries to the DAG, passing only file paths and aggregate summaries through XCom. The loader is intended for a single local writer; live retry behavior is not yet verified.
 6. The analytical layer returns aggregates and documented proxies, never raw source content, to FastAPI and the dashboard. Day 12 provides only a local deterministic baseline snapshot; its static SQL has not run and its cards are not API-backed. Advanced behavioral-proxy analytics remain future work.
 
 ## Data and privacy design

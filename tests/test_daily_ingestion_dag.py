@@ -11,7 +11,7 @@ DAG_PATH = (
 
 
 class DailyIngestionDagTests(unittest.TestCase):
-    """Confirm the DAG is syntactically valid and contains Day 6 orchestration rules."""
+    """Confirm DAG source without importing container-only Airflow locally."""
 
     def setUp(self):
         self.source = DAG_PATH.read_text(encoding="utf-8")
@@ -28,4 +28,16 @@ class DailyIngestionDagTests(unittest.TestCase):
     def test_dag_creates_parallel_source_tasks_then_a_manifest_barrier(self):
         self.assertIn("SUPPORTED_SOURCES", self.source)
         self.assertIn('task_id=f"extract_{source}"', self.source)
-        self.assertIn("record_raw_ingestion(raw_paths)", self.source)
+        self.assertIn("raw_manifest = record_raw_ingestion(raw_paths)", self.source)
+
+    def test_dag_runs_the_existing_validated_loader_after_the_manifest(self):
+        self.assertIn("process_raw_events_for_load", self.source)
+        self.assertIn("ClickHouseSettings.from_environment()", self.source)
+        self.assertIn("pipeline_summary = transform_validate_and_load(raw_manifest)", self.source)
+        self.assertIn("retries=2", self.source)
+
+    def test_dag_records_baseline_query_timing_only_after_loading(self):
+        self.assertIn("measure_baseline_query", self.source)
+        self.assertIn(
+            "measure_baseline_query_performance(pipeline_summary)", self.source
+        )

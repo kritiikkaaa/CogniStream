@@ -6,7 +6,7 @@ CogniStream is a developer-focused analytics platform for identifying engineerin
 
 ## Current status
 
-**Day 12 — Baseline supporting metrics and Tremor cards (24 December 2026).** The dashboard now renders a tested deterministic synthetic snapshot: total commits, IDE coding hours, pull requests, Slack activity, and validated-event coverage. These are workflow-context metrics only—not a productivity, flow-state, or cognitive-load score. Static ClickHouse SQL is present, but no schema or record has been applied to a live server because Docker's daemon is unavailable locally.
+**Day 13 — Airflow pipeline integration (scheduled 25 December 2026).** The DAG now connects synthetic raw extraction to Polars normalization, quality checks, redacted rejection handling, idempotent loading, and baseline-query timing. Local unit tests exercise the integration with a simulated loader; Docker's daemon is unavailable, so no live DAG, load, or ClickHouse timing has been verified. The dashboard still displays a deterministic synthetic snapshot, not live data.
 
 ## Planned architecture
 
@@ -16,7 +16,7 @@ Mock developer sources → Python extractors → Airflow daily runs → raw JSON
 → FastAPI aggregation API → React + Tremor.js dashboard
 ```
 
-The mock sources model GitHub, Slack, VSCode Activity Watch, and Jira events using deterministic, anonymized synthetic data. GitHub emits commit, pull-request, and repository-activity events; Slack emits notification, message metadata, mention, and automated CI/CD-alert events; Activity Watch emits coding-session, idle, and application-switch events; and Jira emits ticket start, transition, and completion events. The Day 6 DAG writes each source as an atomic raw JSON envelope before any normalization. The local container runtime must be started before that scheduled path can execute.
+The mock sources model GitHub, Slack, VSCode Activity Watch, and Jira events using deterministic, anonymized synthetic data. The DAG writes each source as an atomic raw JSON envelope before normalization and loading. The local container runtime must be started before this scheduled path can execute.
 
 ## Planned technology stack
 
@@ -36,6 +36,7 @@ The mock sources model GitHub, Slack, VSCode Activity Watch, and Jira events usi
 - [Proposed data dictionary](docs/DATA_DICTIONARY.md)
 - [Data-quality and loading policy](docs/DATA_QUALITY.md)
 - [Baseline-metric methodology](docs/BASELINE_METRICS.md)
+- [Airflow pipeline setup and verification](airflow/README.md)
 - [Daily progress evidence](docs/DAILY_PROGRESS.md)
 - [Requirements traceability](docs/REQUIREMENTS_TRACEABILITY.md)
 
@@ -71,10 +72,10 @@ npm run build
 npm run dev
 ```
 
-The local development server binds to `127.0.0.1:5173`. Baseline supporting metrics are scheduled for Day 12 after ClickHouse storage and validated transformations exist.
+The local development server binds to `127.0.0.1:5173`. Its baseline supporting metrics are rendered from a synthetic snapshot.
 
 ## ClickHouse local deployment
 
-The Day 8 ClickHouse service lives in `database/clickhouse/`. It is a single local server for synthetic development data only. The Day 9 physical schema is documented in [the schema design guide](database/clickhouse/SCHEMA.md); normalization and loading are intentionally scheduled for Days 10–11. Copy `.env.example` to ignored `.env`, replace `CLICKHOUSE_PASSWORD=CHANGE_ME`, start Docker Desktop, then follow the checked connection steps in [the ClickHouse deployment guide](database/clickhouse/README.md). The service binds to `127.0.0.1` rather than a public interface.
+The ClickHouse service lives in `database/clickhouse/` and is for synthetic development data only. Copy `.env.example` to ignored `.env`, replace `CLICKHOUSE_PASSWORD=CHANGE_ME`, start Docker Desktop, then follow the [ClickHouse deployment guide](database/clickhouse/README.md) and [schema application instructions](database/clickhouse/SCHEMA.md) before starting the [Airflow pipeline](airflow/README.md). The service binds to `127.0.0.1` rather than a public interface.
 
 See `AGENTS.md` before continuing the project in a future session. Do not commit `.env`, private API credentials, assignment letters, personal details, or real developer telemetry.
