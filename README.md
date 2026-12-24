@@ -6,7 +6,7 @@ CogniStream is a developer-focused analytics platform for identifying engineerin
 
 ## Current status
 
-**Day 13 — Airflow pipeline integration (scheduled 25 December 2026).** The DAG now connects synthetic raw extraction to Polars normalization, quality checks, redacted rejection handling, idempotent loading, and baseline-query timing. Local unit tests exercise the integration with a simulated loader; Docker's daemon is unavailable, so no live DAG, load, or ClickHouse timing has been verified. The dashboard still displays a deterministic synthetic snapshot, not live data.
+**Day 14 — Mid-review preparation (scheduled 26 December 2026; checked early on 24 December).** The Week 2 write-up and mid-review evidence are prepared; local tests and configuration checks pass. Docker's daemon is unavailable, so live Airflow execution, ClickHouse loading and query timing remain unverified. The dashboard displays a deterministic synthetic snapshot, not live data. Portal eligibility and write-up submissions have not been confirmed.
 
 ## Planned architecture
 
@@ -39,6 +39,8 @@ The mock sources model GitHub, Slack, VSCode Activity Watch, and Jira events usi
 - [Airflow pipeline setup and verification](airflow/README.md)
 - [Daily progress evidence](docs/DAILY_PROGRESS.md)
 - [Requirements traceability](docs/REQUIREMENTS_TRACEABILITY.md)
+- [Mid-review evidence and outstanding checks](docs/MID_REVIEW.md)
+- [Week 2 write-up](docs/weekly/WEEK_2_WRITEUP.md)
 
 ## Python setup and verification
 
