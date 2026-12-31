@@ -2,7 +2,7 @@
 
 ## Status
 
-This is the **target design**, not a claim that the platform is operational. Day 13 connects the daily Airflow DAG to the existing raw JSON, Polars normalization, validation, redacted rejection, and idempotent ClickHouse loading components, followed by baseline query timing. The integration has unit and static checks; no Airflow or ClickHouse runtime evidence is available because Docker's daemon is unavailable. The dashboard still uses a synthetic snapshot and is not API-connected. FastAPI and advanced analytical work remain scheduled for later days.
+This is the **target design**, not a claim that the platform is operational. Day 13 connects the daily Airflow DAG to the existing raw JSON, Polars normalization, validation, redacted rejection, and idempotent ClickHouse loading components, followed by baseline query timing. Day 15 documents [proposed flow and context-switching rules](FLOW_METHODOLOGY.md); it does not implement them. The integration has unit and static checks; no Airflow or ClickHouse runtime evidence is available because Docker's daemon is unavailable. The dashboard still uses a synthetic snapshot and is not API-connected. FastAPI and advanced analytical work remain scheduled for later days.
 
 ## Data flow
 

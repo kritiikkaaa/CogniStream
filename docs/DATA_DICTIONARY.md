@@ -65,6 +65,15 @@ This table deliberately has no raw JSON column, no flow metric, and no idempoten
 
 The Days 3–5 extractors validate source-shaped synthetic records in memory. Day 6 adds an atomic raw JSON envelope at `data/raw/<safe-run-id>/<source>.json`, including format version, source, synthetic marker, extraction time, event count, and source-shaped events. Day 10 reads those envelopes without modifying them and emits the in-memory representation above. Day 11 writes rejected-record manifests at `data/rejected/<safe-run-id>/quality_rejections.json` only when necessary; these manifests never repeat raw fields or metadata. Raw payloads must not be embedded in `metadata`, and the dashboard/API must use aggregates rather than raw records. The raw writer, normalization, quality, and rejection boundaries are unit-tested; Airflow container execution is pending Docker daemon availability.
 
+## Day 15 analytical design boundary
+
+The [proposed flow methodology](FLOW_METHODOLOGY.md) interprets eligible
+`coding_session` and `idle_started` durations as half-open intervals beginning
+at `event_timestamp`; application switches and Slack delivery events are points.
+These are planned analytical interpretations of existing fields, not new event
+columns or evidence that flow detection has run. Source event labels such as
+`interruption_category=message` do not prove a person was interrupted.
+
 ## Day 12 metric boundary
 
 The Day 12 baseline calculator consumes only the Day 11-valid normalized

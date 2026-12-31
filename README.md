@@ -6,7 +6,7 @@ CogniStream is a developer-focused analytics platform for identifying engineerin
 
 ## Current status
 
-**Day 14 — Mid-review preparation (scheduled 26 December 2026; checked early on 24 December).** The Week 2 write-up and mid-review evidence are prepared; local tests and configuration checks pass. Docker's daemon is unavailable, so live Airflow execution, ClickHouse loading and query timing remain unverified. The dashboard displays a deterministic synthetic snapshot, not live data. Portal eligibility and write-up submissions have not been confirmed.
+**Day 15 — Week 3 methodology (scheduled 27 December 2026; worked on 28 December).** The flow-block proxy, coding coverage, idle and potential-interruption boundaries, context-switch categories and acceptance scenarios are documented. These are design rules, not implemented flow analytics. Docker's daemon remains unavailable, so live Airflow and ClickHouse evidence is still pending; the dashboard remains a synthetic snapshot.
 
 ## Planned architecture
 
@@ -36,6 +36,7 @@ The mock sources model GitHub, Slack, VSCode Activity Watch, and Jira events usi
 - [Proposed data dictionary](docs/DATA_DICTIONARY.md)
 - [Data-quality and loading policy](docs/DATA_QUALITY.md)
 - [Baseline-metric methodology](docs/BASELINE_METRICS.md)
+- [Proposed flow and context-switching methodology](docs/FLOW_METHODOLOGY.md)
 - [Airflow pipeline setup and verification](airflow/README.md)
 - [Daily progress evidence](docs/DAILY_PROGRESS.md)
 - [Requirements traceability](docs/REQUIREMENTS_TRACEABILITY.md)
